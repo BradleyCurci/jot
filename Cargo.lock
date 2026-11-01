@@ -3,5 +3,12 @@
 version = 4
 
 [[package]]
-name = "jot"
+name = "cli"
+version = "0.1.0"
+dependencies = [
+ "jot-core",
+]
+
+[[package]]
+name = "jot-core"
 version = "0.1.0"
