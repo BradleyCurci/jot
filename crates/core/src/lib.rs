@@ -1,3 +1,4 @@
+pub mod db;
 pub mod jot_error;
 pub mod journal;
 
