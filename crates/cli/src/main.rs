@@ -1,3 +1,3 @@
 fn main() {
-    println!("{}", jot_core::greeting());
+    cli::run(cli::parse_args());
 }
