@@ -11,8 +11,12 @@ env:
 
 jobs:
   ci:
-    name: Format, lint, test
-    runs-on: ubuntu-latest
+    name: Format, lint, build, test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
@@ -28,6 +32,9 @@ jobs:
           fi
       - run: cargo clippy --all-targets --all-features -- -D warnings
       - run: cargo test --all-features --verbose
+      - run: cargo clippy --workspace --all-targets --all-features -- -D warnings
+      - run: cargo build --workspace --all-features --verbose
+      - run: cargo test --workspace --all-features --verbose
 
   build:
     name: Build release
