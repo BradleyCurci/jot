@@ -24,3 +24,9 @@ impl From<rusqlite::Error> for JotError {
         Self::Storage(err.to_string())
     }
 }
+
+impl From<rusqlite_migration::Error> for JotError {
+    fn from(err: rusqlite_migration::Error) -> Self {
+        Self::Storage(err.to_string())
+    }
+}
