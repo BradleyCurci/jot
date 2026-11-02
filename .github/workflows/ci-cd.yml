@@ -20,6 +20,12 @@ jobs:
           components: rustfmt, clippy
       - uses: Swatinem/rust-cache@v2
       - run: cargo fmt --all -- --check
+      - name: Check core has no stdout, exit, or stdin usage
+        run: |
+          if grep -rnE 'println!|process::exit|stdin' crates/core/src; then
+            echo "core must not print, exit, or read stdin"
+            exit 1
+          fi
       - run: cargo clippy --all-targets --all-features -- -D warnings
       - run: cargo test --all-features --verbose
 
