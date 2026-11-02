@@ -1,11 +1,25 @@
 use std::path::Path;
 
 use rusqlite::Connection;
+use rusqlite_migration::{M, Migrations};
 
 use crate::jot_error::Result;
 use crate::paths;
 
 const DB_FILE: &str = "jot.db";
+
+const MIGRATION_LIST: &[M<'static>] = &[
+    M::up(include_str!("../migrations/1_problem.up.sql")),
+    M::up(include_str!("../migrations/2_solution.up.sql")),
+    M::up(include_str!("../migrations/3_occurrence.up.sql")),
+];
+const MIGRATIONS: Migrations<'static> = Migrations::from_slice(MIGRATION_LIST);
+
+/// Applies pending migrations in a transaction, tracked via SQLite's `user_version`.
+pub fn migrate(conn: &mut Connection) -> Result<()> {
+    MIGRATIONS.to_latest(conn)?;
+    Ok(())
+}
 
 /// Opens `jot.db` in the data directory.
 pub fn open() -> Result<Connection> {
@@ -21,10 +35,11 @@ pub fn open_in_memory() -> Result<Connection> {
     configure(Connection::open_in_memory()?)
 }
 
-fn configure(conn: Connection) -> Result<Connection> {
+fn configure(mut conn: Connection) -> Result<Connection> {
     // WAL is a no-op for in-memory databases.
     conn.pragma_update(None, "journal_mode", "WAL")?;
     conn.pragma_update(None, "foreign_keys", true)?;
+    migrate(&mut conn)?;
     Ok(conn)
 }
 
@@ -55,5 +70,32 @@ mod tests {
 
         drop(conn);
         std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn migration_is_valid() {
+        assert!(MIGRATIONS.validate().is_ok());
+    }
+
+    #[test]
+    fn migrating_fresh_db_twice_is_no_op() {
+        let mut conn = Connection::open_in_memory().unwrap();
+        assert_eq!(pragma::<i64>(&conn, "user_version"), 0);
+
+        migrate(&mut conn).unwrap();
+        let version = pragma::<i64>(&conn, "user_version");
+        assert_eq!(version, 3);
+
+        migrate(&mut conn).unwrap();
+        assert_eq!(pragma::<i64>(&conn, "user_version"), version);
+
+        let tables: Vec<String> = conn
+            .prepare("SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name")
+            .unwrap()
+            .query_map([], |row| row.get(0))
+            .unwrap()
+            .collect::<std::result::Result<_, _>>()
+            .unwrap();
+        assert_eq!(tables, ["occurrences", "problems", "solutions"]);
     }
 }
