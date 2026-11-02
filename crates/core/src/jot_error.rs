@@ -18,3 +18,9 @@ pub enum JotError {
 }
 
 pub type Result<T> = std::result::Result<T, JotError>;
+
+impl From<rusqlite::Error> for JotError {
+    fn from(err: rusqlite::Error) -> Self {
+        Self::Storage(err.to_string())
+    }
+}
