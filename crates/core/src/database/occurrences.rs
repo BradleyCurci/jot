@@ -35,8 +35,8 @@ pub fn get(conn: &Connection, id: OccurrenceId) -> Result<Occurrence> {
 
 /// Occurrences for one problem, newest first.
 pub fn list(conn: &Connection, problem_id: ProblemId, limit: u32) -> Result<Vec<Occurrence>> {
-    let mut stmt = conn
-        .prepare("SELECT * FROM occurrences WHERE problem_id = ?1 ORDER BY id DESC LIMIT ?2")?;
+    let mut stmt =
+        conn.prepare("SELECT * FROM occurrences WHERE problem_id = ?1 ORDER BY id DESC LIMIT ?2")?;
     let rows = stmt.query_map(params![problem_id.0, limit], from_row)?;
     Ok(rows.collect::<rusqlite::Result<_>>()?)
 }

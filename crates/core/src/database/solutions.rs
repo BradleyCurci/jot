@@ -47,8 +47,8 @@ pub fn get(conn: &Connection, id: SolutionId) -> Result<Solution> {
 
 /// Solutions for one problem, newest first.
 pub fn list(conn: &Connection, problem_id: ProblemId, limit: u32) -> Result<Vec<Solution>> {
-    let mut stmt = conn
-        .prepare("SELECT * FROM solutions WHERE problem_id = ?1 ORDER BY id DESC LIMIT ?2")?;
+    let mut stmt =
+        conn.prepare("SELECT * FROM solutions WHERE problem_id = ?1 ORDER BY id DESC LIMIT ?2")?;
     let rows = stmt.query_map(params![problem_id.0, limit], from_row)?;
     Ok(rows.collect::<rusqlite::Result<_>>()?)
 }
@@ -114,7 +114,11 @@ mod tests {
         for s in ["a", "b", "c"] {
             insert(&conn, &new_solution(pid, s)).unwrap();
         }
-        let got: Vec<_> = list(&conn, pid, 2).unwrap().into_iter().map(|s| s.summary).collect();
+        let got: Vec<_> = list(&conn, pid, 2)
+            .unwrap()
+            .into_iter()
+            .map(|s| s.summary)
+            .collect();
         assert_eq!(got, ["c", "b"]);
     }
 

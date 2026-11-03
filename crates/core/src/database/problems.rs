@@ -23,7 +23,13 @@ pub fn insert(conn: &Connection, new: &NewProblem) -> Result<Problem> {
             "INSERT INTO problems (title, raw_error, fingerprint, fp_version, tool, created_at)
              VALUES (?1, ?2, ?3, ?4, ?5, {NOW})"
         ),
-        params![new.title, new.raw_error, new.fingerprint, new.fp_version, new.tool],
+        params![
+            new.title,
+            new.raw_error,
+            new.fingerprint,
+            new.fp_version,
+            new.tool
+        ],
     )?;
     get(conn, ProblemId(conn.last_insert_rowid()))
 }
@@ -85,7 +91,10 @@ mod tests {
     #[test]
     fn get_missing_is_not_found() {
         let conn = open_in_memory().unwrap();
-        assert!(matches!(get(&conn, ProblemId(9)), Err(JotError::NotFound(_))));
+        assert!(matches!(
+            get(&conn, ProblemId(9)),
+            Err(JotError::NotFound(_))
+        ));
     }
 
     #[test]
@@ -94,7 +103,11 @@ mod tests {
         for t in ["a", "b", "c"] {
             insert(&conn, &new_problem(t)).unwrap();
         }
-        let titles: Vec<_> = list(&conn, 2).unwrap().into_iter().map(|p| p.title).collect();
+        let titles: Vec<_> = list(&conn, 2)
+            .unwrap()
+            .into_iter()
+            .map(|p| p.title)
+            .collect();
         assert_eq!(titles, ["c", "b"]);
     }
 
@@ -119,7 +132,12 @@ mod tests {
             .unwrap();
             occurrences::insert(
                 &conn,
-                &NewOccurrence { problem_id: id, command: None, cwd: None, repo: None },
+                &NewOccurrence {
+                    problem_id: id,
+                    command: None,
+                    cwd: None,
+                    repo: None,
+                },
             )
             .unwrap();
         }
