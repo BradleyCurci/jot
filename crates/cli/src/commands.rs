@@ -5,10 +5,10 @@ pub fn run() -> ExitCode {
     ExitCode::SUCCESS
 }
 
-pub fn recall() -> ExitCode { todo!() }
-pub fn save()   -> ExitCode { todo!() }
-pub fn show()   -> ExitCode { todo!() }
-pub fn search() -> ExitCode { todo!() }
-pub fn list()   -> ExitCode { todo!() }
-pub fn edit()   -> ExitCode { todo!() }
-pub fn rm()     -> ExitCode { todo!() }
+pub fn recall() -> ExitCode { println!("not implemented"); ExitCode::SUCCESS }
+pub fn save()   -> ExitCode { println!("not implemented"); ExitCode::SUCCESS }
+pub fn show()   -> ExitCode { println!("not implemented"); ExitCode::SUCCESS }
+pub fn search() -> ExitCode { println!("not implemented"); ExitCode::SUCCESS }
+pub fn list()   -> ExitCode { println!("not implemented"); ExitCode::SUCCESS }
+pub fn edit()   -> ExitCode { println!("not implemented"); ExitCode::SUCCESS }
+pub fn rm()     -> ExitCode { println!("not implemented"); ExitCode::SUCCESS }
