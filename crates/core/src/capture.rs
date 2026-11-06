@@ -126,6 +126,21 @@ mod tests {
     use super::{OutputBuffer, Stream};
 
     #[test]
+    fn hundred_thousand_lines_to_buffer() {
+        let mut buffer = OutputBuffer::default();
+        for i in 0..100_000 {
+            let line = format!("Line {i}\n");
+            buffer.push(Stream::Stdout, line.as_bytes());
+
+            assert!(buffer.len() <= OutputBuffer::DEFAULT_MAX_LINES);
+            assert!(buffer.total_bytes() <= OutputBuffer::DEFAULT_MAX_BYTES);
+        }
+
+        let last = buffer.lines().last().unwrap();
+        assert_eq!(last.text, "Line 99999");
+    }
+
+    #[test]
     fn push_cleans_text_and_evicts_oldest_lines() {
         let mut buffer = OutputBuffer::new(2, 32);
         buffer.push(Stream::Stdout, b"\x1b[31mfirst\x1b[0m\n");
