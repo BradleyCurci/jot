@@ -1,6 +1,7 @@
-use cli::parse_args;
-use cli::run;
+use std::process::ExitCode;
 
-fn main() {
-    run(parse_args());
+use cli::{parse_args, run};
+
+fn main() -> ExitCode {
+    run(parse_args())
 }

@@ -1,4 +1,5 @@
 use clap::{Parser, Subcommand};
+use std::{ffi::OsString, process::ExitCode};
 
 mod commands;
 #[allow(dead_code)]
@@ -13,7 +14,7 @@ pub struct Args {
 
 #[derive(Subcommand, Debug)]
 pub enum Command {
-    Run,
+    Run(RunArgs),
     Recall,
     Save,
     Show,
@@ -23,13 +24,24 @@ pub enum Command {
     Rm,
 }
 
+#[derive(clap::Args, Debug)]
+pub struct RunArgs {
+    #[arg(
+        required = true,
+        trailing_var_arg = true,
+        allow_hyphen_values = true,
+        value_name = "COMMAND"
+    )]
+    pub command: Vec<OsString>,
+}
+
 pub fn parse_args() -> Args {
     Args::parse()
 }
 
-pub fn run(args: Args) {
+pub fn run(args: Args) -> ExitCode {
     match args.command {
-        Command::Run => commands::run(),
+        Command::Run(args) => commands::run(args),
         Command::Recall => commands::recall(),
         Command::Save => commands::save(),
         Command::Show => commands::show(),
@@ -37,5 +49,5 @@ pub fn run(args: Args) {
         Command::List => commands::list(),
         Command::Edit => commands::edit(),
         Command::Rm => commands::rm(),
-    };
+    }
 }
