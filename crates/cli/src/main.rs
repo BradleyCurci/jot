@@ -1,3 +1,6 @@
+use cli::parse_args;
+use cli::run;
+
 fn main() {
-    cli::run(cli::parse_args());
+    run(parse_args());
 }

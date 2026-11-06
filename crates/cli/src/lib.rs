@@ -1,5 +1,9 @@
 use clap::{Parser, Subcommand};
 
+mod commands;
+#[allow(dead_code)]
+mod wrapper;
+
 #[derive(Parser, Debug)]
 #[command(version, about, long_about = None)]
 pub struct Args {
@@ -25,13 +29,13 @@ pub fn parse_args() -> Args {
 
 pub fn run(args: Args) {
     match args.command {
-        Command::Run
-        | Command::Recall
-        | Command::Save
-        | Command::Show
-        | Command::Search
-        | Command::List
-        | Command::Edit
-        | Command::Rm => println!("not implemented"),
-    }
+        Command::Run => commands::run(),
+        Command::Recall => commands::recall(),
+        Command::Save => commands::save(),
+        Command::Show => commands::show(),
+        Command::Search => commands::search(),
+        Command::List => commands::list(),
+        Command::Edit => commands::edit(),
+        Command::Rm => commands::rm(),
+    };
 }
