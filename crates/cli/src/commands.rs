@@ -18,7 +18,15 @@ pub fn run(args: RunArgs) -> ExitCode {
 
     match status.code().and_then(|code| u8::try_from(code).ok()) {
         Some(code) => ExitCode::from(code),
-        None => ExitCode::FAILURE,
+        None => {
+            #[cfg(unix)]
+            if let Some(code) = std::os::unix::process::ExitStatusExt::signal(&status)
+                .and_then(|signal| u8::try_from(128 + signal).ok())
+            {
+                return ExitCode::from(code);
+            }
+            ExitCode::FAILURE
+        }
     }
 }
 
