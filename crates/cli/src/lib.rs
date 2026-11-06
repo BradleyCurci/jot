@@ -1,7 +1,8 @@
 use clap::{Parser, Subcommand};
 
-mod wrapper;
 mod commands;
+#[allow(dead_code)]
+mod wrapper;
 
 #[derive(Parser, Debug)]
 #[command(version, about, long_about = None)]
@@ -28,13 +29,13 @@ pub fn parse_args() -> Args {
 
 pub fn run(args: Args) {
     match args.command {
-        Command::Run        => commands::run(),
-        Command::Recall     => commands::recall(),
-        Command::Save       => commands::save(),
-        Command::Show       => commands::show(),
-        Command::Search     => commands::search(),
-        Command::List       => commands::list(),
-        Command::Edit       => commands::edit(),
-        Command::Rm         => commands::rm(),
+        Command::Run => commands::run(),
+        Command::Recall => commands::recall(),
+        Command::Save => commands::save(),
+        Command::Show => commands::show(),
+        Command::Search => commands::search(),
+        Command::List => commands::list(),
+        Command::Edit => commands::edit(),
+        Command::Rm => commands::rm(),
     };
 }

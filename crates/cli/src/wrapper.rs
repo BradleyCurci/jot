@@ -1,13 +1,10 @@
-use std::env;
-use std::ffi::{OsStr, OsString};
-use std::io;
-use std::process::{Command, ExitCode, ExitStatus};
+use std::process::ExitCode;
 
 pub enum ExitCodes {
-    ExitUsage = 2,
-    ExitCannotExecute = 126,
-    ExitNotFound = 127,
-    ExitSignalBase = 128,
+    Usage = 2,
+    CannotExecute = 126,
+    NotFound = 127,
+    SignalBase = 128,
 }
 
 pub fn wrap() -> ExitCode {
