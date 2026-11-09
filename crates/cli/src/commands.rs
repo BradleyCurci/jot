@@ -1,4 +1,4 @@
-use std::{io::Write, process::ExitCode};
+use std::process::ExitCode;
 
 use crate::RunArgs;
 
@@ -10,15 +10,6 @@ pub fn run(args: RunArgs) -> ExitCode {
             return ExitCode::FAILURE;
         }
     };
-
-    if let Err(error) = std::io::stdout().write_all(&runner.stdout) {
-        eprintln!("failed to write command output: {error}");
-        return ExitCode::FAILURE;
-    }
-    if let Err(error) = std::io::stderr().write_all(&runner.stderr) {
-        eprintln!("failed to write command error output: {error}");
-        return ExitCode::FAILURE;
-    }
 
     match runner
         .status
