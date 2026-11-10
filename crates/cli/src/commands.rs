@@ -1,26 +1,25 @@
-use std::process::{Command, ExitCode};
+use std::process::ExitCode;
 
 use crate::RunArgs;
 
 pub fn run(args: RunArgs) -> ExitCode {
-    let Some((program, program_args)) = args.command.split_first() else {
-        eprintln!("jt run requires a command");
-        return ExitCode::FAILURE;
-    };
-
-    let status = match Command::new(program).args(program_args).status() {
-        Ok(status) => status,
+    let runner = match jot_core::runner::run(&args.command) {
+        Ok(capture) => capture,
         Err(error) => {
-            eprintln!("failed to execute command {program:?}: {error}");
+            eprintln!("failed to execute command: {error}");
             return ExitCode::FAILURE;
         }
     };
 
-    match status.code().and_then(|code| u8::try_from(code).ok()) {
+    match runner
+        .status
+        .code()
+        .and_then(|code| u8::try_from(code).ok())
+    {
         Some(code) => ExitCode::from(code),
         None => {
             #[cfg(unix)]
-            if let Some(code) = std::os::unix::process::ExitStatusExt::signal(&status)
+            if let Some(code) = std::os::unix::process::ExitStatusExt::signal(&runner.status)
                 .and_then(|signal| u8::try_from(128 + signal).ok())
             {
                 return ExitCode::from(code);
