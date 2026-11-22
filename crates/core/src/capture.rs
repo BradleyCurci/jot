@@ -61,6 +61,10 @@ impl OutputBuffer {
         self.lines.len()
     }
 
+    pub fn is_empty(&self) -> bool {
+        self.lines.is_empty()
+    }
+
     pub fn total_bytes(&self) -> usize {
         self.total_bytes
     }
@@ -99,9 +103,7 @@ impl OutputBuffer {
             }
         }
 
-        cleaned
-            .trim_end_matches(|ch| ch == '\r' || ch == '\n')
-            .to_owned()
+        cleaned.trim_end_matches(['\r', '\n']).to_owned()
     }
 
     pub fn evict(&mut self) {
@@ -143,7 +145,9 @@ mod tests {
     #[test]
     fn push_cleans_text_and_evicts_oldest_lines() {
         let mut buffer = OutputBuffer::new(2, 32);
+        assert!(buffer.is_empty());
         buffer.push(Stream::Stdout, b"\x1b[31mfirst\x1b[0m\n");
+        assert!(!buffer.is_empty());
         buffer.push(Stream::Stderr, b"second\n");
         buffer.push(Stream::Stdout, b"third\n");
 
@@ -151,6 +155,14 @@ mod tests {
         assert_eq!(lines, ["second", "third"]);
         assert_eq!(buffer.len(), 2);
         assert_eq!(buffer.total_bytes(), 11);
+    }
+
+    #[test]
+    fn clean_removes_trailing_carriage_returns_and_newlines() {
+        assert_eq!(
+            OutputBuffer::clean(b"first\r\nsecond\n\r"),
+            "first\r\nsecond"
+        );
     }
 
     #[test]
